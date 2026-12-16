@@ -5,7 +5,7 @@ pydantic>=2.10.0
 scapy==2.8.0
 python-multipart==0.0.33
 python-dotenv==1.2.4
-sqlalchemy==2.0.23
+sqlalchemy==2.1.10
 aiosqlite==0.22.1
 geopy==2.5.0
 requests==2.34.2
