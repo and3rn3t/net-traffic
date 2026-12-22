@@ -29,6 +29,8 @@ export function useUrlTab(
   const setTab = useCallback((value: string) => {
     setTabState(value);
     const url = new URL(window.location.href);
+    // Radix Tabs reports one click twice (mousedown, then focus); a second entry would break Back.
+    if (url.searchParams.get(PARAM_NAME) === value) return;
     url.searchParams.set(PARAM_NAME, value);
     window.history.pushState({}, '', url);
   }, []);
