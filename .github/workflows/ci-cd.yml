@@ -84,13 +84,10 @@ jobs:
         env:
           VITE_USE_REAL_API: 'false'
 
-      # continue-on-error stays until the pre-existing integration-suite
-      # failures are fixed (16/71 fail on unmodified main - not flaky, real gap)
       - name: Run integration tests
         run: npm run test:integration
         env:
           VITE_USE_REAL_API: 'false'
-        continue-on-error: true
 
       - name: Build for Cloudflare Pages
         run: npm run build

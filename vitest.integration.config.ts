@@ -10,7 +10,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.integration.{test,spec}.{ts,tsx}'],
     env: {
-      VITE_USE_REAL_API: 'false',
+      VITE_USE_REAL_API: 'true',
       VITE_API_BASE_URL: 'http://localhost:8000',
     },
   },
