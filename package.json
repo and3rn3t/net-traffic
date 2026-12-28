@@ -87,7 +87,7 @@
     "tw-animate-css": "^1.2.4"
   },
   "devDependencies": {
-    "@and3rn3t/eslint-config": "^0.3.0",
+    "@and3rn3t/eslint-config": "^0.4.0",
     "@playwright/test": "^1.57.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
