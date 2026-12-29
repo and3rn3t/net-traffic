@@ -11,7 +11,7 @@ import string
 from datetime import UTC, datetime, timedelta
 
 import aiosqlite
-from jose import JWTError, jwt
+import jwt
 from passlib.context import CryptContext
 
 from models.auth import (
@@ -165,7 +165,7 @@ class AuthService:
             if username is None:
                 return None
             return TokenData(username=username, role=role, exp=exp)
-        except JWTError as e:
+        except jwt.PyJWTError as e:
             logger.warning(f"Token decode error: {e}")
             return None
 
