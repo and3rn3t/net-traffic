@@ -5,7 +5,7 @@ NetInsight deploys in two halves (see [ARCHITECTURE.md](./ARCHITECTURE.md) for w
 | Piece | Where | How it ships |
 | --- | --- | --- |
 | Frontend (React) | Cloudflare Pages project `net-traffic` → `net-traffic.andernet.dev` | GitHub Actions on push to `main` |
-| Backend (FastAPI) | Raspberry Pi 5, systemd `netinsight-backend` | `git pull` + service restart on the Pi |
+| Backend (FastAPI) | Raspberry Pi 5, systemd `netinsight-backend` | `git pull`, `pip install -r requirements.txt` in the venv, then a service restart on the Pi |
 | Public API | Cloudflare Tunnel `netinsight-backend` → `net-backend.andernet.dev` | `cloudflared` systemd service on the Pi |
 
 Pi install (OS prep, venv, systemd unit, capture permissions) is in
