@@ -28,7 +28,7 @@
 | **Baseline / predictive analytics** | Per-device EMA baseline (mean + stddev) for bytes/connections/RTT/jitter/retransmissions, learned hourly from SQL aggregates. Anomalies (z-score > 3, spikes only) surface as `Threat` records; `AnomalyDetection.tsx` prefers the learned baseline once a device has ≥3 samples. |
 | **Deep protocol decoding**          | HTTP Host + status code, DNS query name + A/AAAA/CNAME answers, real TLS version detection via the `supported_versions` ClientHello extension.                                                                                                                                    |
 | **Observability pass**              | Slow/large-query logging, global exception handler + `X-Request-ID` propagation, periodic health heartbeat, task exception logging, SQL aggregates replacing unbounded queries — see [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md#known-incidents-context-for-future-debugging).     |
-| **Capture architecture**            | Remote SSH packet capture (`capture_mode=remote_ssh`) as the primary method after UDM Pro port mirroring proved unworkable — see [CAPTURE.md](./CAPTURE.md#getting-traffic-to-the-pi).                                                                        |
+| **Capture architecture**            | Remote SSH packet capture (`capture_mode=remote_ssh`) as the primary method after port mirroring proved unworkable — see [CAPTURE.md](./CAPTURE.md#getting-traffic-to-the-pi).                                                                        |
 
 ---
 
