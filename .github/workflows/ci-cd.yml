@@ -4,9 +4,9 @@ on:
   push:
     branches: [main, master]
     paths-ignore: ['docs/**', '**/*.md']
+  # Also for docs: a merge needs "CI Success", which a skipped workflow never reports
   pull_request:
     branches: [main, master]
-    paths-ignore: ['docs/**', '**/*.md']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
