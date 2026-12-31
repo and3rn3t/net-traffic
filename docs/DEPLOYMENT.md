@@ -4,7 +4,7 @@ NetInsight deploys in two halves (see [ARCHITECTURE.md](./ARCHITECTURE.md) for w
 
 | Piece | Where | How it ships |
 | --- | --- | --- |
-| Frontend (React) | Cloudflare Pages project `net-traffic` → `net-traffic.andernet.dev` | GitHub Actions on push to `main` |
+| Frontend (React) | Cloudflare Worker `net-traffic-site` → `net-traffic.andernet.dev` | GitHub Actions on push to `main` |
 | Backend (FastAPI) | Raspberry Pi 5, systemd `netinsight-backend` | `git pull`, `pip install -r requirements.txt` in the venv, then a service restart on the Pi |
 | Public API | Cloudflare Tunnel `netinsight-backend` → `net-backend.andernet.dev` | `cloudflared` systemd service on the Pi |
 
@@ -12,7 +12,11 @@ Pi install (OS prep, venv, systemd unit, capture permissions) is in
 [DEPLOYMENT_RASPBERRY_PI.md](./DEPLOYMENT_RASPBERRY_PI.md). This page covers the frontend, the
 tunnel, and configuration.
 
-## Frontend: Cloudflare Pages
+## Frontend: Cloudflare Worker
+
+A Worker (a small program on Cloudflare) named `net-traffic-site` serves the built files. No server
+code runs, so there is nothing to bill: Cloudflare serves files like these for free. Its settings
+are in `cloudflare.config.ts`, and `cf` is Cloudflare's command line tool, which reads them.
 
 ### How CI deploys
 
@@ -21,22 +25,21 @@ after unit tests pass, it:
 
 1. Builds `dist/` in GitHub Actions (`npm run build`) with `VITE_API_BASE_URL` and
    `VITE_USE_REAL_API` from **GitHub repository secrets**.
-2. Uploads the prebuilt `dist/` with `wrangler pages deploy dist --project-name=net-traffic`.
+2. Uploads the prebuilt `dist/` with `npx cf deploy ./dist`.
 
-The Pages project is a **Direct Upload** project (no Git integration), so Cloudflare never
-builds anything itself. Consequences:
+Consequences:
 
-- `VITE_*` values are baked in at CI build time. **Pages dashboard environment variables
-  have no effect** — change the GitHub secrets and re-run the deploy instead.
+- `VITE_*` values are baked in at CI build time. **Variables set in the Cloudflare dashboard have
+  no effect** — change the GitHub secrets and re-run the deploy instead.
 - PRs don't get preview deployments; only `main` deploys.
 - Pushes that only touch `docs/**` or `*.md` skip CI entirely.
 
 ### One-time setup
 
-Already done for production; repeat only for a fresh account.
+Repeat only for a fresh account.
 
-1. **API token** — Cloudflare dashboard → My Profile → API Tokens → Create Custom Token with
-   *Account → Cloudflare Pages → Edit*.
+1. **API token** — Cloudflare dashboard → My Profile → API Tokens → Create Token → the
+   *Edit Cloudflare Workers* template.
 2. **GitHub secrets** (Settings → Secrets and variables → Actions):
 
    | Secret | Value |
@@ -46,29 +49,27 @@ Already done for production; repeat only for a fresh account.
    | `VITE_API_BASE_URL` | `https://net-backend.andernet.dev` |
    | `VITE_USE_REAL_API` | `true` |
 
-3. **Create the project** — wrangler deploys to an existing project; it doesn't create one:
-   `npx wrangler pages project create net-traffic --production-branch=main`
-4. **Custom domain** — Pages → `net-traffic` → Custom domains, or
-   `./scripts/setup-custom-domain.sh net-traffic.andernet.dev` with `CLOUDFLARE_ACCOUNT_ID` /
-   `CLOUDFLARE_API_TOKEN` exported.
-
-SPA routing comes from `public/_redirects` (copied into `dist/` by Vite).
+The first deploy creates the Worker and points `net-traffic.andernet.dev` at it. The address is in
+`cloudflare.config.ts`, and so is the rule that every address gets `index.html`, because the app
+picks the page itself.
 
 ### Manual deploy
 
 ```bash
-npx wrangler login
+npx cf auth login           # once per computer
 VITE_USE_REAL_API=true VITE_API_BASE_URL=https://net-backend.andernet.dev npm run deploy:cloudflare
-npm run verify:deployment   # latest deployment status via the Cloudflare API
+npm run verify:deployment   # what is live, and since when
 ```
 
-### Pages troubleshooting
+### Troubleshooting
 
-- **`Project not found` (404) from wrangler** — the project doesn't exist in that account
-  (step 3), or `CLOUDFLARE_ACCOUNT_ID` is wrong, or the token lacks *Pages → Edit*.
+- **The deploy job fails with an authentication error** — `CLOUDFLARE_ACCOUNT_ID` is wrong, or the
+  token can't edit Workers (step 1).
 - **Site loads but shows mock data / calls localhost** — the `VITE_*` GitHub secrets were
   missing at build time. Fix the secrets and re-run the workflow.
-- **Deep links 404** — check `dist/_redirects` exists after `npm run build`.
+- **Going back to Cloudflare Pages** — the old `net-traffic` Pages project keeps its last version.
+  Remove the address under the Worker's *Domains* in the dashboard, then set it up again under the
+  Pages project's *Custom domains*.
 
 ## Backend tunnel: Cloudflare Tunnel
 
@@ -144,7 +145,7 @@ Every setting has a default in `backend/utils/config.py`, so the backend starts 
 | Variable | Why |
 | --- | --- |
 | `NETWORK_INTERFACE` | Interface to capture on (default `eth0`; list with `ip link show`). |
-| `ALLOWED_ORIGINS` | CORS allow-list, e.g. `https://net-traffic.andernet.dev,https://net-traffic.pages.dev,http://localhost:5001`. |
+| `ALLOWED_ORIGINS` | CORS allow-list, e.g. `https://net-traffic.andernet.dev,http://localhost:5001`. |
 | `DB_PATH`, `DATA_RETENTION_DAYS` | SQLite location and retention (defaults `netinsight.db`, 30). |
 | `DEFAULT_ADMIN_PASSWORD` | Optional. Password for the `admin` user created on first boot; if unset, a random one is generated and printed once in the service log (`journalctl -u netinsight-backend`). |
 

@@ -1,6 +1,6 @@
 # NetInsight - Deep Network Analysis
 
-**A network traffic analysis dashboard for your home network — packet capture on a Raspberry Pi 5, UI on Cloudflare Pages.**
+**A network traffic analysis dashboard for your home network — packet capture on a Raspberry Pi 5, UI on Cloudflare.**
 
 [![CI/CD](https://github.com/and3rn3t/net-traffic/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/and3rn3t/net-traffic/actions/workflows/ci-cd.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -18,12 +18,12 @@
 
 ## 🏗️ Architecture
 
-**Frontend**: Deployed to Cloudflare Pages (CDN, global distribution)  
+**Frontend**: Deployed to a Cloudflare Worker (CDN, global distribution)  
 **Backend**: Runs on Raspberry Pi 5 (packet capture, database, API)
 
 This architecture simplifies deployment and improves performance by serving the frontend from Cloudflare's edge network while keeping the backend on your local Raspberry Pi for packet capture and data processing.
 
-> 📖 **Deployment Guide**: See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Cloudflare Pages, the tunnel, and configuration.
+> 📖 **Deployment Guide**: See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Cloudflare, the tunnel, and configuration.
 
 ## 🛠️ Getting started
 
@@ -132,7 +132,7 @@ VITE_API_BASE_URL=http://192.168.1.100:8000
 
 ### Architecture
 
-**Frontend**: Deployed to Cloudflare Pages (CDN, global distribution)  
+**Frontend**: Deployed to a Cloudflare Worker (CDN, global distribution)  
 **Backend**: Runs on Raspberry Pi 5 (packet capture, database, API, all processing)
 
 This architecture simplifies deployment and improves performance by serving the frontend from Cloudflare's edge network while keeping **all backend components** (database, packet capture, processing) on your local Raspberry Pi for optimal privacy, performance, and cost.
@@ -144,10 +144,10 @@ This architecture simplifies deployment and improves performance by serving the 
 - **Real-time Processing**: Needs low latency for immediate packet analysis
 - See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed analysis
 
-### Cloudflare Pages Deployment
+### Cloudflare Deployment
 
 Every push to `main` runs CI, builds `dist/` with the `VITE_*` GitHub secrets, and uploads it
-to the `net-traffic` Pages project with wrangler (PRs don't get preview deployments). Manual
+to the `net-traffic-site` Worker with `cf` (PRs don't get preview deployments). Manual
 deploy: `npm run deploy:cloudflare`. Setup, secrets and troubleshooting are in
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
@@ -168,7 +168,7 @@ See [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) for complete testing do
 ### Running it
 
 - **[DEPLOYMENT_RASPBERRY_PI.md](./docs/DEPLOYMENT_RASPBERRY_PI.md)** - Pi 5 install: OS prep, venv, systemd, network config
-- **[DEPLOYMENT.md](./docs/DEPLOYMENT.md)** - Cloudflare Pages, Cloudflare Tunnel, frontend/backend configuration
+- **[DEPLOYMENT.md](./docs/DEPLOYMENT.md)** - Cloudflare Worker, Cloudflare Tunnel, frontend/backend configuration
 - **[CAPTURE.md](./docs/CAPTURE.md)** - Getting traffic to the Pi, how capture works, what's extracted
 - **[ADVANCED_IDENTIFICATION_CONFIG.md](./docs/ADVANCED_IDENTIFICATION_CONFIG.md)** - Tuning device hostname/vendor/type identification
 - **[TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md)** - Backend service and packet-capture problems
@@ -190,7 +190,7 @@ See [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) for complete testing do
 
 ## 🧰 Tech stack
 
-- **Frontend**: React 19 + TypeScript + Vite, Tailwind CSS 4, shadcn/ui, TanStack Query, Recharts — deployed to Cloudflare Pages
+- **Frontend**: React 19 + TypeScript + Vite, Tailwind CSS 4, shadcn/ui, TanStack Query, Recharts — deployed to a Cloudflare Worker
 - **Backend** (`backend/`): Python, FastAPI, aiosqlite, Scapy — runs on a Raspberry Pi 5
 - **Tests**: Vitest + Testing Library, Playwright, pytest
 

@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Backend service and packet-capture issues on the Raspberry Pi. Cloudflare Pages, tunnel and
+Backend service and packet-capture issues on the Raspberry Pi. Cloudflare, tunnel and
 CORS/WebSocket issues are covered in [DEPLOYMENT.md](./DEPLOYMENT.md) (see its
 troubleshooting sections). For a one-shot health report on the Pi, run
 `./scripts/diagnose-backend.sh`.

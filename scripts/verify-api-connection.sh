@@ -124,7 +124,7 @@ if [ -n "$FRONTEND_URL" ]; then
     fi
 else
     print_warning "Skipping CORS test (no frontend URL provided)"
-    echo "   Run with: $0 $BACKEND_URL https://your-frontend.pages.dev"
+    echo "   Run with: $0 $BACKEND_URL https://your-frontend.example"
 fi
 
 echo ""

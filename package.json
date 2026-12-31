@@ -48,9 +48,8 @@
     "db:backup": "bash scripts/db-backup.sh",
     "ensure-env": "bash scripts/ensure-env.sh",
     "pre-install": "bash scripts/pre-install-setup.sh",
-    "deploy:cloudflare": "npm run build:cloudflare && wrangler pages deploy dist --project-name=net-traffic",
-    "verify:deployment": "bash scripts/verify-cloudflare-deployment.sh",
-    "setup:custom-domain": "bash scripts/setup-custom-domain.sh"
+    "deploy:cloudflare": "npm run build:cloudflare && cf deploy ./dist",
+    "verify:deployment": "cf workers deployments list --worker net-traffic-site"
   },
   "dependencies": {
     "@radix-ui/colors": "^3.0.0",
@@ -97,14 +96,14 @@
     "@vitejs/plugin-react-swc": "^4.2.2",
     "@vitest/coverage-v8": "^5.0.5",
     "@vitest/ui": "^5.0.5",
+    "cf": "^1.4.0",
     "eslint": "^10.8.0",
     "jsdom": "^25.0.1",
     "prettier": "^3.6.2",
     "tailwindcss": "^4.1.11",
     "typescript": "~5.9.0",
     "vite": "^6.4.1",
-    "vitest": "^5.0.5",
-    "wrangler": "^4.156.0"
+    "vitest": "^5.0.5"
   },
   "workspaces": {
     "packages": [

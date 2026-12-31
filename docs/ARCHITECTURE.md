@@ -4,7 +4,7 @@
 
 ```
 ┌─────────────────────────────────┐
-│   Cloudflare Pages (Frontend)   │
+│  Cloudflare Worker (Frontend)   │
 │   - React App (static assets)   │
 │   - Served via global CDN       │
 └──────────────┬──────────────────┘
@@ -23,7 +23,7 @@
 └─────────────────────────────────┘
 ```
 
-- **Frontend**: `net-traffic.andernet.dev`, deployed to Cloudflare Pages via Git push (`npm run build` → `dist/`).
+- **Frontend**: `net-traffic.andernet.dev`, deployed to a Cloudflare Worker via Git push (`npm run build` → `dist/`).
 - **Backend**: runs on a Raspberry Pi 5 (`pi@192.168.1.23`, systemd unit `netinsight-backend.service`), exposed publicly at `net-backend.andernet.dev` through a `cloudflared` tunnel (see [DEPLOYMENT.md](./DEPLOYMENT.md#backend-tunnel-cloudflare-tunnel)).
 - Router is a UniFi UDM Pro; see [CAPTURE.md](./CAPTURE.md#getting-traffic-to-the-pi) for interface layout and how packet capture reaches the backend.
 
@@ -49,7 +49,7 @@ Cloudflare is **not** used for storage, processing, or packet capture.
 
 - WebSocket URL is derived from `VITE_API_BASE_URL` (`https://` → `wss://`, `http://` → `ws://`) — see `src/lib/api.ts`.
 - Backend `ALLOWED_ORIGINS` must include the exact frontend origin(s); see [DEPLOYMENT.md](./DEPLOYMENT.md#configuration).
-- Deploying frontend changes: push to `main`; CI builds `dist/` and uploads it to Pages. See [DEPLOYMENT.md](./DEPLOYMENT.md#one-time-setup).
+- Deploying frontend changes: push to `main`; CI builds `dist/` and uploads it with `cf`. See [DEPLOYMENT.md](./DEPLOYMENT.md#one-time-setup).
 - Deploying backend changes: `rsync` straight to the Pi's working tree (not `git pull`) and restart the systemd service — see [DEPLOYMENT_RASPBERRY_PI.md](./DEPLOYMENT_RASPBERRY_PI.md).
 
 ## When a different architecture might make sense

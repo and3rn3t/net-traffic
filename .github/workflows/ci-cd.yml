@@ -89,7 +89,7 @@ jobs:
         env:
           VITE_USE_REAL_API: 'false'
 
-      - name: Build for Cloudflare Pages
+      - name: Build for Cloudflare
         run: npm run build
         env:
           NODE_ENV: production
@@ -97,6 +97,9 @@ jobs:
           # dist/ is uploaded prebuilt, so Pages dashboard variables have no effect.
           VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
           VITE_USE_REAL_API: ${{ secrets.VITE_USE_REAL_API }}
+
+      - name: Check the deploy (sends nothing)
+        run: npx cf deploy ./dist --dry-run
 
       - name: Upload build output
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -188,22 +191,32 @@ jobs:
       needs.unit-tests.result == 'success'
     permissions:
       contents: read
-      deployments: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
       - name: Download build output
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: dist
           path: dist
 
-      # One-time project/domain setup lives in docs/DEPLOYMENT.md,
-      # not here - wrangler deploys to an existing project, it doesn't create one.
-      - name: Deploy to Cloudflare Pages
-        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=net-traffic --branch=${{ github.ref_name }} --commit-dirty=false
+      # cf is Cloudflare's command line tool. It reads cloudflare.config.ts, and points the address there at the Worker.
+      # Setup of the token and secrets is in docs/DEPLOYMENT.md.
+      - name: Deploy to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx cf deploy ./dist
 
   ci-success:
     runs-on: ubuntu-latest

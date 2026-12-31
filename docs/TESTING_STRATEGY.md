@@ -29,7 +29,7 @@ The project uses a comprehensive testing strategy with separate workflows for un
 
 - **Deploy**: Runs after tests pass (only on push to main/master)
   - Builds application
-  - Deploys to Cloudflare Pages
+  - Deploys to Cloudflare
   - Verifies deployment
 
 ### 2. Nightly Tests Workflow (`.github/workflows/nightly-tests.yml`)
