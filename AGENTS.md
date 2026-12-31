@@ -9,10 +9,10 @@
 
 **NetInsight** is a home-network traffic analysis dashboard. A Raspberry Pi 5 captures
 packets (Scapy), fingerprints devices, detects threats and stores flows in SQLite; a
-React dashboard on Cloudflare Pages reads it over HTTPS + WebSocket.
+React dashboard on Cloudflare reads it over HTTPS + WebSocket.
 
 ```text
-Cloudflare Pages (React app, net-traffic.andernet.dev)
+Cloudflare Worker (React app, net-traffic.andernet.dev)
         │ HTTPS / WSS
         ▼
 Raspberry Pi 5 (FastAPI backend, exposed via cloudflared tunnel)
@@ -91,7 +91,7 @@ usually needs both, and `backend/tests/test_migrations.py` coverage.
 
 ## Deployment
 
-- **Frontend:** CI deploys `dist/` to Cloudflare Pages project `net-traffic` on push to
+- **Frontend:** CI deploys `dist/` to the Cloudflare Worker `net-traffic-site` with `cf` on push to
   `main` after unit tests pass. Manual: `npm run deploy:cloudflare`.
 - **Backend:** runs on the Pi as systemd unit `netinsight-backend.service`
   (`scripts/netinsight-backend.service`, `CAP_NET_RAW`/`CAP_NET_ADMIN` instead of root),

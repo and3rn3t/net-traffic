@@ -3,7 +3,7 @@
 Helper scripts for local development and for running the backend on the Raspberry Pi.
 The backend runs natively (Python venv + systemd, no containers) — see
 [docs/DEPLOYMENT_RASPBERRY_PI.md](../docs/DEPLOYMENT_RASPBERRY_PI.md) for the full install
-and [docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md) for Pages + tunnel.
+and [docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md) for the frontend + tunnel.
 
 Run from the repo root. If a shell script isn't executable: `chmod +x scripts/*.sh`.
 
@@ -40,11 +40,9 @@ Logs: `sudo journalctl -u netinsight-backend -f` (the service logs to journald, 
 | Script | npm | What it does |
 | --- | --- | --- |
 | `verify-api-connection.sh [backend-url]` | — | From anywhere: health, capture status, main endpoints, CORS and WebSocket against the public backend. |
-| `verify-cloudflare-deployment.sh` | `verify:deployment` | Queries the Cloudflare API for the latest `net-traffic` Pages deployment status. |
-| `setup-custom-domain.sh <domain>` | `setup:custom-domain` | Attaches a custom domain to the Pages project (needs `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN`). |
 
-The Pages deploy itself is `npm run deploy:cloudflare` (build + `wrangler pages deploy`); CI
-does the same on every push to `main`.
+The deploy itself is `npm run deploy:cloudflare` (build + `cf deploy ./dist`); CI does the same on
+every push to `main`. `npm run verify:deployment` lists what is live.
 
 ## Local development (Node)
 

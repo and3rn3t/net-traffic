@@ -1,0 +1,4 @@
+# Two safety headers that Cloudflare Pages added by itself. Workers doesn't, so they are set here.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

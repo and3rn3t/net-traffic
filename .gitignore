@@ -33,6 +33,7 @@ pids
 
 
 # Cloudflare
+.cloudflare/
 .wrangler/
 .dev.vars
 *.wasm
