@@ -24,8 +24,8 @@
 ```
 
 - **Frontend**: `net-traffic.andernet.dev`, deployed to a Cloudflare Worker via Git push (`npm run build` → `dist/`).
-- **Backend**: runs on a Raspberry Pi 5 (`pi@192.168.1.23`, systemd unit `netinsight-backend.service`), exposed publicly at `net-backend.andernet.dev` through a `cloudflared` tunnel (see [DEPLOYMENT.md](./DEPLOYMENT.md#backend-tunnel-cloudflare-tunnel)).
-- Router is a UniFi UDM Pro; see [CAPTURE.md](./CAPTURE.md#getting-traffic-to-the-pi) for interface layout and how packet capture reaches the backend.
+- **Backend**: runs on a Raspberry Pi 5 (systemd unit `netinsight-backend.service`), exposed publicly at `net-backend.andernet.dev` through a `cloudflared` tunnel (see [DEPLOYMENT.md](./DEPLOYMENT.md#backend-tunnel-cloudflare-tunnel)).
+- See [CAPTURE.md](./CAPTURE.md#getting-traffic-to-the-pi) for how packet capture reaches the backend.
 
 ## Why the database and processing stay on the Pi (not Cloudflare D1/Workers)
 
