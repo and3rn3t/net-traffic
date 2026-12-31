@@ -3,16 +3,23 @@ FastAPI authentication dependencies
 Provides dependency injection for authentication and authorization
 """
 
-from fastapi import Depends, Header, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer, OAuth2PasswordBearer
+from fastapi import Depends, Header, HTTPException, WebSocketException, status
+from fastapi.security import OAuth2PasswordBearer
+from starlette.requests import HTTPConnection
 
 from models.auth import User, UserRole
 from services.auth_service import AuthService
 from utils.constants import ErrorMessages
 
 # Security schemes
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/auth/login")
-bearer_scheme = HTTPBearer(auto_error=False)
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/auth/login", auto_error=False)
+
+# The only paths that answer without a login. A new route is closed until it is named here.
+OPEN_PATHS = frozenset({"/", "/api/health", "/api/auth/login"})
+
+# A browser opens `/ws` with the subprotocols [WS_PROTOCOL, WS_TOKEN_PREFIX + <JWT>].
+WS_PROTOCOL = "netinsight"
+WS_TOKEN_PREFIX = "bearer."
 
 # Global auth service instance (will be initialized in main.py)
 auth_service: AuthService | None = None
@@ -24,79 +31,77 @@ def set_auth_service(service: AuthService):
     auth_service = service
 
 
-async def get_current_user_from_token(token: str = Depends(oauth2_scheme)) -> User:
-    """
-    Get current user from JWT token
-    Raises HTTP 401 if token is invalid or user not found
-    """
+async def authenticate(token: str | None, api_key: str | None) -> User | None:
+    """Return the enabled user behind a JWT or an API key, or None. The JWT is tried first."""
     if not auth_service:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Authentication service not available",
         )
 
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail=ErrorMessages.INVALID_TOKEN,
-        headers={"WWW-Authenticate": "Bearer"},
-    )
+    if token:
+        token_data = auth_service.decode_access_token(token)
+        if token_data and token_data.username:
+            user = await auth_service.get_user_without_password(token_data.username)
+            if user and not user.disabled:
+                return user
 
-    token_data = auth_service.decode_access_token(token)
-    if token_data is None or token_data.username is None:
-        raise credentials_exception
+    if api_key:
+        user = await auth_service.verify_api_key(api_key)
+        if user and not user.disabled:
+            return user
 
-    user = await auth_service.get_user_without_password(token_data.username)
-    if user is None:
-        raise credentials_exception
+    return None
 
-    if user.disabled:
+
+def _websocket_token(connection: HTTPConnection) -> str | None:
+    """Browsers can't set headers on a WebSocket, so the token travels as a subprotocol.
+
+    Not in the URL: URLs end up in access logs.
+    """
+    for protocol in connection.scope.get("subprotocols", []):
+        if protocol.startswith(WS_TOKEN_PREFIX):
+            return protocol.removeprefix(WS_TOKEN_PREFIX)
+    return None
+
+
+async def require_login(connection: HTTPConnection) -> None:
+    """App-wide dependency: every route and WebSocket needs a login, except OPEN_PATHS."""
+    if connection.scope["path"] in OPEN_PATHS:
+        return
+
+    scheme, _, credentials = connection.headers.get("Authorization", "").partition(" ")
+    token = credentials if scheme.lower() == "bearer" else None
+    api_key = connection.headers.get("X-API-Key")
+
+    if connection.scope["type"] == "websocket":
+        if not await authenticate(token or _websocket_token(connection), api_key):
+            raise WebSocketException(
+                code=status.WS_1008_POLICY_VIOLATION, reason=ErrorMessages.UNAUTHORIZED
+            )
+        return
+
+    if not await authenticate(token, api_key):
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="User account is disabled"
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=ErrorMessages.UNAUTHORIZED,
+            headers={"WWW-Authenticate": "Bearer"},
         )
-
-    return user
-
-
-async def get_current_user_from_api_key(x_api_key: str | None = Header(None)) -> User | None:
-    """
-    Get current user from API key header
-    Returns None if no API key provided or invalid
-    """
-    if not x_api_key:
-        return None
-
-    if not auth_service:
-        return None
-
-    user = await auth_service.verify_api_key(x_api_key)
-    if user and user.disabled:
-        return None
-
-    return user
 
 
 async def get_current_user(
-    token_user: User | None = Depends(get_current_user_from_token),
-    api_key_user: User | None = Depends(get_current_user_from_api_key),
+    token: str | None = Depends(oauth2_scheme),
+    x_api_key: str | None = Header(None),
 ) -> User:
-    """
-    Get current user from either JWT token or API key
-    Prioritizes JWT token over API key
-    """
-    # Try token first
-    if token_user:
-        return token_user
-
-    # Try API key
-    if api_key_user:
-        return api_key_user
-
-    # No valid authentication
-    raise HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail=ErrorMessages.UNAUTHORIZED,
-        headers={"WWW-Authenticate": "Bearer"},
-    )
+    """Get the current user from a JWT or an API key, or refuse with 401."""
+    user = await authenticate(token, x_api_key)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=ErrorMessages.UNAUTHORIZED,
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return user
 
 
 async def get_current_active_user(current_user: User = Depends(get_current_user)) -> User:
@@ -146,34 +151,8 @@ async def require_operator_or_admin(current_user: User = Depends(get_current_act
 
 # Optional authentication (for endpoints that work with or without auth)
 async def get_current_user_optional(
-    authorization: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    token: str | None = Depends(oauth2_scheme),
     x_api_key: str | None = Header(None),
 ) -> User | None:
-    """
-    Get current user if authenticated, None otherwise
-    Useful for endpoints that provide additional features for authenticated users
-    """
-    if not auth_service:
-        return None
-
-    # Try JWT token
-    if authorization:
-        try:
-            token_data = auth_service.decode_access_token(authorization.credentials)
-            if token_data and token_data.username:
-                user = await auth_service.get_user_without_password(token_data.username)
-                if user and not user.disabled:
-                    return user
-        except Exception:
-            pass
-
-    # Try API key
-    if x_api_key:
-        try:
-            user = await auth_service.verify_api_key(x_api_key)
-            if user and not user.disabled:
-                return user
-        except Exception:
-            pass
-
-    return None
+    """Get the current user if authenticated, None otherwise."""
+    return await authenticate(token, x_api_key)

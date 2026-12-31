@@ -32,6 +32,16 @@ print_warning() {
     echo -e "${YELLOW}⚠${NC} $1"
 }
 
+# Everything except the basic health answer needs a login. Set NETINSIGHT_API_KEY to an API
+# key of your user (docs/DEPLOYMENT.md, "Accounts") to include those checks.
+curl_auth() {
+    if [ -n "${NETINSIGHT_API_KEY:-}" ]; then
+        curl -H "X-API-Key: $NETINSIGHT_API_KEY" "$@"
+    else
+        curl "$@"
+    fi
+}
+
 # 1. Check systemd services
 echo "1. Checking systemd Services..."
 echo ""
@@ -67,7 +77,7 @@ if curl -s -f -o /dev/null --max-time 5 http://localhost:8000/api/health > /dev/
     print_status 0 "Backend is responding locally"
 
     # Get health data
-    HEALTH=$(curl -s http://localhost:8000/api/health)
+    HEALTH=$(curl_auth -s http://localhost:8000/api/health)
     STATUS=$(echo "$HEALTH" | grep -o '"status":"[^"]*' | cut -d'"' -f4 || echo "unknown")
     CAPTURE_RUNNING=$(echo "$HEALTH" | grep -o '"running":[^,]*' | cut -d':' -f2 || echo "unknown")
 

@@ -40,3 +40,14 @@ def api_client(tmp_path, monkeypatch):
 
     with TestClient(app) as client:
         yield client
+
+
+@pytest.fixture
+def auth_client(api_client):
+    """`api_client`, signed in as the default admin."""
+    login = api_client.post(
+        "/api/auth/login",
+        data={"username": "admin", "password": os.environ["DEFAULT_ADMIN_PASSWORD"]},
+    )
+    api_client.headers["Authorization"] = f"Bearer {login.json()['access_token']}"
+    return api_client

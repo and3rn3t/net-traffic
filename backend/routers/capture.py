@@ -3,16 +3,15 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 import state
-from models.auth import User
-from utils.auth_dependencies import get_current_user_optional
+from utils.auth_dependencies import require_operator_or_admin
 from utils.constants import ErrorMessages
 
 router = APIRouter(prefix="/api/capture", tags=["capture"])
 
 
-@router.post("/start")
-async def start_capture(current_user: User | None = Depends(get_current_user_optional)):
-    """Start packet capture — optional authentication for testing."""
+@router.post("/start", dependencies=[Depends(require_operator_or_admin)])
+async def start_capture():
+    """Start packet capture (operator or admin)."""
     if not state.packet_capture:
         raise HTTPException(status_code=503, detail=ErrorMessages.CAPTURE_NOT_INIT)
     if state.packet_capture.is_running():
@@ -21,9 +20,9 @@ async def start_capture(current_user: User | None = Depends(get_current_user_opt
     return {"status": "started"}
 
 
-@router.post("/stop")
-async def stop_capture(current_user: User | None = Depends(get_current_user_optional)):
-    """Stop packet capture — optional authentication for testing."""
+@router.post("/stop", dependencies=[Depends(require_operator_or_admin)])
+async def stop_capture():
+    """Stop packet capture (operator or admin)."""
     if not state.packet_capture:
         raise HTTPException(status_code=503, detail=ErrorMessages.CAPTURE_NOT_INIT)
     try:

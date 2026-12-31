@@ -33,6 +33,11 @@ function loadEnv() {
   }
 }
 
+// Only the basic health answer is open; the services need an API key of your user.
+const AUTH_HEADERS = process.env.NETINSIGHT_API_KEY
+  ? { 'X-API-Key': process.env.NETINSIGHT_API_KEY }
+  : {};
+
 async function checkBackend(apiUrl) {
   try {
     const controller = new AbortController();
@@ -40,6 +45,7 @@ async function checkBackend(apiUrl) {
 
     const response = await fetch(`${apiUrl}/api/health`, {
       method: 'GET',
+      headers: AUTH_HEADERS,
       signal: controller.signal,
     });
 
@@ -71,6 +77,7 @@ async function checkServices(apiUrl) {
 
       const response = await fetch(`${apiUrl}/api/health/${service}`, {
         method: 'GET',
+        headers: AUTH_HEADERS,
         signal: controller.signal,
       });
 
