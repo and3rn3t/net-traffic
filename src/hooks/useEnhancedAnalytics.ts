@@ -4,11 +4,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiClient } from '@/lib/api';
 import { API_CONFIG } from '@/hooks/useApiConfig';
-import { loadSnapshot, saveSnapshot } from '@/lib/snapshotCache';
+import { SNAPSHOT_KEYS, loadSnapshot, saveSnapshot } from '@/lib/snapshotCache';
 
 const USE_REAL_API = API_CONFIG.USE_REAL_API;
 const REFRESH_INTERVAL_MS = 60000;
-const SNAPSHOT_KEY = 'netinsight_snapshot_analytics';
+const SNAPSHOT_KEY = SNAPSHOT_KEYS.analytics;
 const SNAPSHOT_SAVE_DEBOUNCE_MS = 10000;
 
 interface SummaryStats {

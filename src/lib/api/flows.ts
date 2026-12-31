@@ -76,6 +76,7 @@ export class FlowsApi {
     const response = await fetch(`${this.http.baseURL}${url}`, {
       headers: {
         'Content-Type': 'application/json',
+        ...this.http.authHeaders(),
       },
     });
 

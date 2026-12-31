@@ -5,6 +5,7 @@ import { ThemeProvider } from 'next-themes';
 
 import App from './App.tsx';
 import { ErrorFallback } from './ErrorFallback.tsx';
+import { LoginGate } from './components/LoginGate';
 import { queryClient } from './lib/queryClient';
 import { AppProvider } from './contexts/AppContext';
 import { AuthProvider } from './contexts/AuthContext';
@@ -19,11 +20,13 @@ createRoot(document.getElementById('root')!).render(
     <ThemeProvider attribute="data-appearance" defaultTheme="system" enableSystem>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <WebSocketProvider>
-            <AppProvider>
-              <App />
-            </AppProvider>
-          </WebSocketProvider>
+          <LoginGate>
+            <WebSocketProvider>
+              <AppProvider>
+                <App />
+              </AppProvider>
+            </WebSocketProvider>
+          </LoginGate>
         </AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>

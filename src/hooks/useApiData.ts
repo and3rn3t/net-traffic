@@ -11,9 +11,9 @@ import { apiClient, ApiError } from '@/lib/api';
 import { NetworkFlow, Device, Threat, AnalyticsData, ProtocolStats } from '@/lib/types';
 import { toast } from 'sonner';
 import { API_CONFIG } from '@/hooks/useApiConfig';
-import { loadSnapshot, saveSnapshot } from '@/lib/snapshotCache';
+import { SNAPSHOT_KEYS, loadSnapshot, saveSnapshot } from '@/lib/snapshotCache';
 
-const SNAPSHOT_KEY = 'netinsight_snapshot_core';
+const SNAPSHOT_KEY = SNAPSHOT_KEYS.core;
 const SNAPSHOT_SAVE_DEBOUNCE_MS = 10000;
 const NO_DATA: never[] = [];
 
