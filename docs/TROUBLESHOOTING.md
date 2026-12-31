@@ -76,7 +76,7 @@ getcap "$PY"                            # expect: cap_net_raw,cap_net_admin=eip
 cd backend && source venv/bin/activate
 python -c "from scapy.all import get_if_list; print(get_if_list())"   # import + interfaces
 pip install --upgrade scapy             # if the import fails
-curl -s localhost:8000/api/capture/status   # backend's own view of capture
+curl -s -H "X-API-Key: $NETINSIGHT_API_KEY" localhost:8000/api/capture/status   # backend's own view of capture
 ```
 
 If the import works but capture stays stopped, check `NETWORK_INTERFACE` is in the list

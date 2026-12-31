@@ -64,6 +64,10 @@ export class HttpClient {
     return this.authToken;
   }
 
+  authHeaders(): Record<string, string> {
+    return this.authToken ? { Authorization: `Bearer ${this.authToken}` } : {};
+  }
+
   async request<T>(endpoint: string, options: RequestInit = {}, retries: number = 2): Promise<T> {
     const url = `${this.baseURL}${endpoint}`;
 
@@ -73,7 +77,7 @@ export class HttpClient {
           ...options,
           headers: {
             'Content-Type': 'application/json',
-            ...(this.authToken ? { Authorization: `Bearer ${this.authToken}` } : {}),
+            ...this.authHeaders(),
             ...options.headers,
           },
           signal: AbortSignal.timeout(this.timeout),

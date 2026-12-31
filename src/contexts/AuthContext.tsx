@@ -8,6 +8,8 @@ import {
   ReactNode,
 } from 'react';
 import { apiClient, AuthUser } from '@/lib/api';
+import { queryClient } from '@/lib/queryClient';
+import { clearSnapshots } from '@/lib/snapshotCache';
 
 interface AuthContextType {
   user: AuthUser | null;
@@ -27,13 +29,12 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
   const logout = useCallback(() => {
     apiClient.setAuthToken(null);
     setUser(null);
+    queryClient.clear();
+    clearSnapshots();
   }, []);
 
   useEffect(() => {
-    apiClient.setUnauthorizedHandler(() => {
-      setUser(null);
-      apiClient.setAuthToken(null);
-    });
+    apiClient.setUnauthorizedHandler(logout);
 
     // Validate any token persisted from a previous session
     if (apiClient.getAuthToken()) {
@@ -45,7 +46,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     }
 
     return () => apiClient.setUnauthorizedHandler(null);
-  }, []);
+  }, [logout]);
 
   const login = useCallback(async (username: string, password: string) => {
     const token = await apiClient.login(username, password);

@@ -148,12 +148,26 @@ Every setting has a default in `backend/utils/config.py`, so the backend starts 
 | `ALLOWED_ORIGINS` | CORS allow-list, e.g. `https://net-traffic.andernet.dev,http://localhost:5001`. |
 | `DB_PATH`, `DATA_RETENTION_DAYS` | SQLite location and retention (defaults `netinsight.db`, 30). |
 | `DEFAULT_ADMIN_PASSWORD` | Optional. Password for the `admin` user created on first boot; if unset, a random one is generated and printed once in the service log (`journalctl -u netinsight-backend`). |
+| `JWT_SECRET_KEY` | Signs the logins. If unset, a random one is made at each start, so a restart signs everybody out. |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | How long a login lasts (default 30). After that the website asks again. |
 
 `backend/.env.example` documents most of the rest (DNS/DPI/fingerprinting toggles, rate
 limit, logging, remote capture, slow-query thresholds); `backend/utils/config.py` is the
 complete list, including `GEOIP_DB_PATH`, `OUI_DB_PATH`, `WEBHOOK_URL` and
 `BANDWIDTH_ALERT_THRESHOLD_MB`. `net.andernet.dev` is a stale domain — drop it from
 `ALLOWED_ORIGINS` if you see it.
+
+### Accounts
+
+Every route and the WebSocket need a login. Only `/`, `/api/auth/login` and `/api/health` answer
+without one, and `/api/health` then says only whether the backend runs. A new route is closed
+until it is named in `OPEN_PATHS` (`backend/utils/auth_dependencies.py`).
+
+- The website shows a sign-in page first. Change the first password with
+  `POST /api/auth/change-password`.
+- Scripts use an API key in the `X-API-Key` header. Make one with `POST /api/auth/api-keys` and
+  put it in `NETINSIGHT_API_KEY` for the scripts in `scripts/`. A key has the role of its user.
+- Deleting old data and starting or stopping the capture need the role `operator` or `admin`.
 
 ### CORS / WebSocket problems
 

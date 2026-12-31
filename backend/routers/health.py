@@ -3,17 +3,19 @@
 import os
 from datetime import datetime
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 import state
+from models.auth import User
+from utils.auth_dependencies import get_current_user_optional
 from utils.constants import ErrorMessages
 
 router = APIRouter(prefix="/api/health", tags=["health"])
 
 
 @router.get("")
-async def health():
-    """Health check endpoint with detailed status."""
+async def health(current_user: User | None = Depends(get_current_user_optional)):
+    """Health check. Open to anyone, but the details need a login."""
     db_stats = await state.storage.get_database_stats() if state.storage else {}
     wal_size_bytes = 0
     if state.storage:
@@ -83,6 +85,8 @@ async def health():
         # this doesn't get missed in monitoring.
         health_status["status"] = "degraded"
 
+    if not current_user:
+        return {key: health_status[key] for key in ("status", "timestamp")}
     return health_status
 
 

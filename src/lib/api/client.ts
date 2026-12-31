@@ -40,7 +40,7 @@ export class ApiClient {
 
   constructor(config: ApiConfig = { baseURL: API_BASE_URL, timeout: 30000 }) {
     this.http = new HttpClient(config);
-    this.ws = new WsClient(this.http.baseURL);
+    this.ws = new WsClient(this.http.baseURL, () => this.http.getAuthToken());
     this.devicesApi = new DevicesApi(this.http);
     this.flowsApi = new FlowsApi(this.http);
     this.threatsApi = new ThreatsApi(this.http);

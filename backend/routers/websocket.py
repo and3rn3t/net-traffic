@@ -5,6 +5,7 @@ import logging
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 
 import state
+from utils.auth_dependencies import WS_PROTOCOL
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["websocket"])
@@ -23,8 +24,11 @@ async def websocket_endpoint(
     Clients may opt into a subset of broadcast event types via the `topics`
     query parameter to reduce load on both the server and the client, e.g.
     `/ws?topics=threat_update,device_update`.
+
+    The app-wide `require_login` has checked the login before this runs.
     """
-    await websocket.accept()
+    offered = websocket.scope.get("subprotocols", [])
+    await websocket.accept(subprotocol=WS_PROTOCOL if WS_PROTOCOL in offered else None)
     state.active_connections.append(websocket)
     topic_set = {t.strip() for t in topics.split(",") if t.strip()} if topics else None
     state.connection_topics[websocket] = topic_set

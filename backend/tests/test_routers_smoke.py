@@ -1,31 +1,31 @@
 """Smoke tests: core GET endpoints respond via the real app lifespan."""
 
 
-def test_health(api_client):
-    response = api_client.get("/api/health")
+def test_health(auth_client):
+    response = auth_client.get("/api/health")
     assert response.status_code == 200
 
 
-def test_devices_list(api_client):
-    response = api_client.get("/api/devices")
-    assert response.status_code == 200
-    assert isinstance(response.json(), list)
-
-
-def test_flows_list(api_client):
-    response = api_client.get("/api/flows")
+def test_devices_list(auth_client):
+    response = auth_client.get("/api/devices")
     assert response.status_code == 200
     assert isinstance(response.json(), list)
 
 
-def test_baselines_list(api_client):
-    response = api_client.get("/api/baselines")
+def test_flows_list(auth_client):
+    response = auth_client.get("/api/flows")
     assert response.status_code == 200
     assert isinstance(response.json(), list)
 
 
-def test_dns_stats(api_client):
-    response = api_client.get("/api/stats/dns")
+def test_baselines_list(auth_client):
+    response = auth_client.get("/api/baselines")
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
+
+
+def test_dns_stats(auth_client):
+    response = auth_client.get("/api/stats/dns")
     assert response.status_code == 200
     body = response.json()
     assert "total_queries" in body
@@ -33,8 +33,8 @@ def test_dns_stats(api_client):
     assert "unusual_tlds" in body
 
 
-def test_device_presence(api_client):
-    response = api_client.get("/api/stats/device-presence")
+def test_device_presence(auth_client):
+    response = auth_client.get("/api/stats/device-presence")
     assert response.status_code == 200
     body = response.json()
     assert "days" in body
@@ -42,8 +42,8 @@ def test_device_presence(api_client):
     assert "devices" in body
 
 
-def test_latency_quality_calendar(api_client):
-    response = api_client.get("/api/stats/latency-calendar")
+def test_latency_quality_calendar(auth_client):
+    response = auth_client.get("/api/stats/latency-calendar")
     assert response.status_code == 200
     body = response.json()
     assert "days" in body
@@ -53,8 +53,8 @@ def test_latency_quality_calendar(api_client):
     assert len(body["cells"][0]) == 24
 
 
-def test_monthly_usage(api_client):
-    response = api_client.get("/api/stats/monthly-usage")
+def test_monthly_usage(auth_client):
+    response = auth_client.get("/api/stats/monthly-usage")
     assert response.status_code == 200
     body = response.json()
     assert "current_bytes" in body

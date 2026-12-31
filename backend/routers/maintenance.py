@@ -10,7 +10,7 @@ from fastapi.responses import Response
 
 import state
 from models.auth import User
-from utils.auth_dependencies import get_current_active_user
+from utils.auth_dependencies import get_current_active_user, require_operator_or_admin
 from utils.constants import ErrorMessages
 from utils.error_handler import handle_endpoint_error_call
 from utils.validators import LimitQuery, validate_string_param, validate_time_range
@@ -44,9 +44,9 @@ async def set_log_level(
     return {"previous_level": previous_level, "level": level}
 
 
-@router.post("/maintenance/cleanup")
+@router.post("/maintenance/cleanup", dependencies=[Depends(require_operator_or_admin)])
 async def trigger_cleanup(days: int | None = Query(None, ge=1, le=365)):
-    """Manually trigger data cleanup."""
+    """Manually trigger data cleanup (operator or admin)."""
     if not state.storage:
         raise HTTPException(status_code=503, detail="Storage service not initialized")
     from utils.config import config

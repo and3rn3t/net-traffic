@@ -47,7 +47,7 @@ else:
         "restart. Set JWT_SECRET_KEY in the environment for production."
     )
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
 
 
 def _generate_strong_password(length: int = 16) -> str:

@@ -1,7 +1,5 @@
 """Authentication endpoints."""
 
-from datetime import timedelta
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 
@@ -39,8 +37,7 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
             headers={"WWW-Authenticate": "Bearer"},
         )
     token = state.auth_service.create_access_token(
-        data={"sub": user.username, "role": user.role.value},
-        expires_delta=timedelta(minutes=30),
+        data={"sub": user.username, "role": user.role.value}
     )
     return token
 

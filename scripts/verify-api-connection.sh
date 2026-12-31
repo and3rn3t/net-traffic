@@ -33,6 +33,20 @@ print_warning() {
     echo -e "${YELLOW}⚠${NC} $1"
 }
 
+# Everything except the basic health answer needs a login. Set NETINSIGHT_API_KEY to an API
+# key of your user (docs/DEPLOYMENT.md, "Accounts") to include those checks.
+curl_auth() {
+    if [ -n "${NETINSIGHT_API_KEY:-}" ]; then
+        curl -H "X-API-Key: $NETINSIGHT_API_KEY" "$@"
+    else
+        curl "$@"
+    fi
+}
+
+if [ -z "${NETINSIGHT_API_KEY:-}" ]; then
+    print_warning "NETINSIGHT_API_KEY is not set: checks that need a login will fail."
+fi
+
 echo "1. Testing Backend Connectivity..."
 if curl -s -f -o /dev/null --max-time 5 "$BACKEND_URL/api/health" > /dev/null 2>&1; then
     print_status 0 "Backend is reachable"
@@ -44,7 +58,7 @@ fi
 
 echo ""
 echo "2. Testing Health Endpoint..."
-HEALTH_RESPONSE=$(curl -s "$BACKEND_URL/api/health")
+HEALTH_RESPONSE=$(curl_auth -s "$BACKEND_URL/api/health")
 if echo "$HEALTH_RESPONSE" | grep -q '"status"'; then
     print_status 0 "Health endpoint responding"
 
@@ -62,7 +76,7 @@ fi
 
 echo ""
 echo "3. Testing Packet Capture Status..."
-CAPTURE_RESPONSE=$(curl -s "$BACKEND_URL/api/capture/status")
+CAPTURE_RESPONSE=$(curl_auth -s "$BACKEND_URL/api/capture/status")
 if echo "$CAPTURE_RESPONSE" | grep -q '"running"'; then
     RUNNING=$(echo "$CAPTURE_RESPONSE" | grep -o '"running":[^,]*' | cut -d':' -f2)
     INTERFACE=$(echo "$CAPTURE_RESPONSE" | grep -o '"interface":"[^"]*' | cut -d'"' -f4)
@@ -88,23 +102,23 @@ echo ""
 echo "4. Testing API Endpoints..."
 
 # Test devices endpoint
-if curl -s -f -o /dev/null "$BACKEND_URL/api/devices" > /dev/null 2>&1; then
-    DEVICE_COUNT=$(curl -s "$BACKEND_URL/api/devices" | grep -o '"id"' | wc -l)
+if curl_auth -s -f -o /dev/null "$BACKEND_URL/api/devices" > /dev/null 2>&1; then
+    DEVICE_COUNT=$(curl_auth -s "$BACKEND_URL/api/devices" | grep -o '"id"' | wc -l)
     print_status 0 "Devices endpoint accessible ($DEVICE_COUNT devices)"
 else
     print_status 1 "Devices endpoint not accessible"
 fi
 
 # Test flows endpoint
-if curl -s -f -o /dev/null "$BACKEND_URL/api/flows?limit=1" > /dev/null 2>&1; then
-    FLOW_COUNT=$(curl -s "$BACKEND_URL/api/flows?limit=100" | grep -o '"id"' | wc -l)
+if curl_auth -s -f -o /dev/null "$BACKEND_URL/api/flows?limit=1" > /dev/null 2>&1; then
+    FLOW_COUNT=$(curl_auth -s "$BACKEND_URL/api/flows?limit=100" | grep -o '"id"' | wc -l)
     print_status 0 "Flows endpoint accessible ($FLOW_COUNT flows)"
 else
     print_status 1 "Flows endpoint not accessible"
 fi
 
 # Test analytics endpoint
-if curl -s -f -o /dev/null "$BACKEND_URL/api/analytics?hours=1" > /dev/null 2>&1; then
+if curl_auth -s -f -o /dev/null "$BACKEND_URL/api/analytics?hours=1" > /dev/null 2>&1; then
     print_status 0 "Analytics endpoint accessible"
 else
     print_status 1 "Analytics endpoint not accessible"

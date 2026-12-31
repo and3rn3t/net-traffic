@@ -11,7 +11,10 @@ export class WsClient {
   private wsListeners: Map<string, Set<(data: unknown) => void>> = new Map();
   private wsPingInterval: NodeJS.Timeout | null = null;
 
-  constructor(private readonly baseURL: string) {}
+  constructor(
+    private readonly baseURL: string,
+    private readonly getAuthToken: () => string | null = () => null
+  ) {}
 
   // WebSocket connection for real-time updates with improved resilience
   connectWebSocket(onMessage: (data: unknown) => void): () => void {
@@ -35,7 +38,12 @@ export class WsClient {
     }
 
     try {
-      this.ws = new WebSocket(wsUrl);
+      // Browsers can't set headers on a WebSocket. The token goes in a subprotocol, not in the
+      // URL, because URLs end up in logs. See backend/utils/auth_dependencies.py.
+      const token = this.getAuthToken();
+      this.ws = token
+        ? new WebSocket(wsUrl, ['netinsight', `bearer.${token}`])
+        : new WebSocket(wsUrl);
 
       this.ws.onopen = () => {
         console.log('WebSocket connected successfully');

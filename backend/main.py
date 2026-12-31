@@ -9,7 +9,7 @@ import uuid
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
@@ -18,6 +18,7 @@ import state
 from models.types import Threat
 from services.auth_service import AuthService
 from services.cache_service import CacheService
+from utils.auth_dependencies import require_login
 from utils.config import config
 from utils.constants import CLEANUP_INTERVAL_HOURS, SECONDS_PER_HOUR
 from utils.logging_config import StructuredLogger, setup_logging
@@ -354,6 +355,7 @@ app = FastAPI(
     description="Network traffic analysis backend for Raspberry Pi 5",
     version="1.0.0",
     lifespan=lifespan,
+    dependencies=[Depends(require_login)],
 )
 
 # Middleware (order matters: logging -> rate limit -> CORS -> gzip)
